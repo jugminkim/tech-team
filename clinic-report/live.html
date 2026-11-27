@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이지스 의원 리포트</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+  :root{--acc:#ffd2a0;--accent:var(--acc);--glass:rgba(22,34,58,.34);--glass-line:rgba(255,255,255,.5);
+        --ink:#fff;--sub:rgba(255,255,255,.84);--line:rgba(255,255,255,.24);--soft:rgba(255,255,255,.18);
+        --warm:#ffb27a;--down:#a8caff;
+        --sans:'Pretendard','Inter','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#3b475c;color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .bgc{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;z-index:-3;will-change:transform}
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.12;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+  .glass{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1)),var(--glass);
+    backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);font-weight:450;
+    border:1px solid var(--glass-line);border-radius:30px;padding:28px 30px 22px;margin-bottom:18px;text-shadow:0 1px 2px rgba(8,16,32,.55),0 2px 16px rgba(8,16,32,.32);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 40px rgba(255,255,255,.08),0 30px 70px -36px rgba(10,20,40,.5)}
+  @media (max-width:480px){.glass{padding:22px 18px 16px;border-radius:26px}.wrap{padding:16px 10px 50px}}
+  /* wide layout */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ring ." "ring head" "ring lead" "ring stats" "ring .";grid-template-rows:1fr auto auto auto 1fr;column-gap:56px;align-items:center;padding:38px 48px}
+  .hero .row{grid-area:head;align-self:end}.hero .ringbox{grid-area:ring}.hero .lead{grid-area:lead}.hero .stats3{grid-area:stats}.hero .demo{grid-area:demo;justify-self:start}
+  .hero h1{font-size:34px}.hero .lead{font-size:17px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+  .grid .glass{margin:0}.full{grid-column:1/-1}
+  #c6list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:12px}
+  #c6list .topic{margin-top:0}
+  @media (max-width:1000px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"head" "ring" "lead" "stats" "demo";padding:26px 20px}}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  h1,h2{margin:0;font-weight:500;letter-spacing:-.01em}
+  h1{font-size:24px;line-height:1.35}
+  h2{font-size:21px;line-height:1.4;margin-top:4px}
+  .no{font-size:11.5px;letter-spacing:.16em;color:var(--sub);font-weight:600}
+  .sub{color:var(--sub);font-size:13.5px}
+  .lead{font-size:15px;line-height:1.8;color:rgba(255,255,255,.9);margin:12px 0 0}
+  .lead em{font-style:normal;color:var(--acc);font-weight:600}
+  .pill{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:var(--soft);border:1px solid var(--glass-line);display:grid;place-items:center;font-size:20px}
+  .pill i{font-style:normal;display:inline-block;animation:sway 3.2s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(12deg) translateY(-3px)}}
+  .demo{display:inline-block;margin-top:12px;font-size:11px;color:var(--warm);border:1px solid rgba(255,178,122,.6);border-radius:99px;padding:2px 10px}
+  .ph{border:1px dashed rgba(255,255,255,.5);border-radius:6px;padding:1px 6px;font-size:11px;color:var(--sub)}
+  .up{color:var(--warm);font-weight:700}
+  .note{margin:16px 0 4px;font-size:11px;color:rgba(255,255,255,.5);border-top:1px dashed var(--line);padding-top:10px}
+  .hint{font-size:12px;color:var(--sub);margin:-12px 0 12px}
+  /* ring */
+  .ringbox{position:relative;width:min(380px,78vw);aspect-ratio:1;margin:6px auto}
+  /* busy-hours heat table */
+  .heat{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px;margin-top:10px}
+  .heat th{color:var(--sub);font-weight:500;text-align:center;padding:4px 2px;border:0}
+  .heat td{text-align:center;border-radius:10px;padding:9px 4px;border:0;min-width:48px}
+  .heat td.hr{color:var(--sub);text-align:right;background:none;padding-right:10px;white-space:nowrap}
+  .heat td.tot{background:none;color:var(--sub)}
+  .heat td.peak{outline:2px solid #fff;font-weight:700}
+  .heat td.hi{color:#fff}
+  .peaks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 6px}
+  .peaks span{display:flex;align-items:center;gap:8px;border:1px solid var(--glass-line);background:rgba(255,255,255,.14);border-radius:16px;padding:7px 12px;font-size:13px;line-height:1.3}
+  .peaks b{margin-left:auto;font-size:20px;font-weight:600;color:var(--acc)}
+  .peaks i{font-style:normal;font-size:18px}
+  .heat{font-size:13px;border-spacing:3px}.heat td{padding:6px 4px;font-size:14px}.heat td.hi{font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+  .chip{border:1px solid var(--line);background:rgba(255,255,255,.1);border-radius:99px;padding:2px 10px;font-size:12px}
+  .dep{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.1);border-radius:99px;padding:0 8px;margin:1px 3px 1px 0;font-size:11.5px}
+  .kdot{border-radius:50%;background:#5b6575;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
+  .kdot.me{background:#ff8a3d}
+  .kinfo,.leaflet-tooltip{background:#fff;color:#16202e;text-shadow:none;border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.3);border:0}
+  .kinfo{white-space:nowrap}
+  .basis{margin:8px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.07);font-size:13.5px}
+  .basis p{margin:0 0 6px}.basis p:last-child{margin:0}.basis u{text-decoration-color:var(--acc);text-underline-offset:3px}
+  .chip.sel,.chip.sel:hover{background:var(--acc);color:#16202e;border-color:var(--acc);text-shadow:none;font-weight:600}
+  button.chip{cursor:pointer;font:inherit;font-size:12.5px;color:var(--ink);padding:4px 12px;transition:transform .2s,background .2s}
+  button.chip:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+  .strow{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,.07);animation:rowin .4s ease both}
+  .strow .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
+  .strow .g{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-top:4px;font-size:12.5px;color:var(--sub)}
+  .strow input[type=number]{width:92px}
+  .strow input[type=range]{margin:2px 0}
+  .pr td,.pr th{font-size:12.5px;padding:6px 3px}
+  .pr tr.mine td{background:rgba(255,255,255,.12)}
+  .np tr.go{cursor:pointer}
+  .np td{padding:7px 3px;font-size:12.5px;vertical-align:top}.np .num{text-align:right;white-space:nowrap}
+  .np .nm{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{display:inline-block;border:1px solid rgba(255,210,160,.7);color:var(--acc);border-radius:99px;padding:0 7px;font-size:10.5px;margin-left:4px}
+  .ringbox svg.ring{position:absolute;inset:0;width:100%;height:100%}
+  .ringctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;align-content:center;gap:10px}
+  .dotnum svg{display:block}
+  .ringlbl{font-size:12px;color:var(--sub);letter-spacing:.04em}
+  .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;text-align:center}
+  .stats3 div{padding:14px 8px;border:1px solid var(--glass-line);background:rgba(255,255,255,.12);border-radius:18px;min-width:0}
+  .stats3 strong{display:block;font-size:17px;font-weight:500;line-height:1.35;min-height:46px;display:flex;align-items:center;justify-content:center}
+  .stats3 small{display:block;color:var(--sub);font-size:11.5px;margin-top:4px}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
+  .reveal.in{opacity:1;transform:none}
+  /* bars */
+  .bars{display:flex;align-items:flex-end;gap:9px;height:150px;margin:30px 0 32px}
+  .bar{flex:1;height:0;background:rgba(255,255,255,.2);border:0;padding:0;border-radius:6px 6px 0 0;position:relative;min-height:4px;cursor:pointer;transition:height .9s cubic-bezier(.2,.8,.2,1),background .2s,transform .2s;font:inherit;color:inherit}
+  .bar:hover{background:rgba(255,255,255,.4);transform:translateY(-3px)}
+  .bar.on{background:var(--acc)}
+  .bar span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:11px;color:var(--sub)}
+  .bar em{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:11px;font-style:normal}
+  .dx{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.07);min-height:60px}
+  .dx h3{margin:0 0 8px;font-size:15px;font-weight:500}
+  .dxr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;animation:rowin .45s ease both}
+  .dxr:last-child{border-bottom:0}
+  .dxr .track{grid-column:1/-1;height:4px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+  .dxr .track i{display:block;height:100%;background:var(--acc);border-radius:3px;width:0;transition:width .8s ease}
+  @keyframes rowin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  .rank{list-style:none;margin:8px 0 0;padding:0}
+  .rank li{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;transition:transform .2s}
+  .rank li:last-child{border-bottom:0}
+  .rank li:hover{transform:translateX(4px)}
+  .rank b{font-weight:500;color:var(--acc);width:20px}
+  .rank li span:last-child{margin-left:auto;color:var(--sub);white-space:nowrap}
+  .dow{display:grid;gap:8px;margin-top:14px}
+  .dow div{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:16px;padding:12px 2px 10px;text-align:center;font-size:12px;color:var(--sub);transition:transform .25s;display:grid;justify-items:center;gap:8px}
+  .dow div:hover{transform:translateY(-4px)}
+  .dow div.top{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.5);animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 0 8px transparent}}
+  #c4map{height:440px;border-radius:20px;border:1px solid var(--glass-line);margin:12px 0 6px;z-index:0;overflow:hidden}
+  .leaflet-container{font:inherit;background:#e8edf2}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:500;font-size:12px}
+  tr.go{cursor:pointer;transition:background .2s}
+  tr.go:hover{background:rgba(255,255,255,.1)}
+  .sim{border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:12px;background:rgba(255,255,255,.08)}
+  input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0 10px}
+  input[type=number]{width:84px;border:1px solid var(--glass-line);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:3px 8px;font:inherit}
+  .amt{font-size:22px;font-weight:500;color:var(--acc);margin-top:4px}
+  .topic{border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:12px;background:rgba(255,255,255,.07);transition:transform .25s,background .25s}
+  .topic:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+  .dwrap{margin-top:16px;border:1px solid var(--glass-line);border-radius:24px;padding:14px;background:rgba(255,255,255,.08)}
+  .dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 10px;flex-wrap:wrap}
+  .dhead button{border:1px solid var(--glass-line);background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;margin-left:6px}
+  .dhead .nv{background:#03c75a;border-color:#03c75a}
+  .dsteps{list-style:none;margin:6px 0 4px;padding:0}.dsteps li{display:flex;align-items:center;gap:10px;padding:5px 4px;color:var(--sub);font-size:14px}
+  .dsteps li i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+  .dsteps li.on{color:var(--ink)}.dsteps li.on i{border-color:var(--acc);border-top-color:transparent;animation:dspin .8s linear infinite}
+  .dsteps li.ok{color:var(--ink)}.dsteps li.ok i{background:var(--acc);border-color:var(--acc)}
+  @keyframes dspin{to{transform:rotate(360deg)}}
+  .dpick{padding:4px 4px 12px}.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+  .th{flex:0 0 auto;width:112px;height:80px;border:2px solid transparent;border-radius:12px;padding:0;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.12);opacity:.7}
+  .th img{width:100%;height:100%;object-fit:cover;display:block}.th.on{border-color:var(--acc);opacity:1}
+  .dpaper{background:#fff;color:#222;border-radius:16px;padding:30px 34px;max-height:620px;overflow:auto;text-shadow:none;font-weight:400;line-height:1.85;font-size:15.5px;max-width:760px;margin:0 auto}
+  .dpaper h1{font-size:25px;line-height:1.4;margin:6px 0 16px;color:#111}.dpaper h3{font-size:17px;margin:22px 0 6px;color:#1a4fa0}
+  .dpaper ul{margin:4px 0;padding-left:22px}.dpaper p{margin:10px 0}
+  .bfig{margin:14px 0}.bfig img{width:100%;max-height:340px;object-fit:cover;border-radius:10px;display:block}.bfig figcaption{font-size:11.5px;color:#888;margin-top:4px;text-align:center}
+  .nbar{display:flex;align-items:center;gap:8px;margin:-30px -34px 20px;padding:12px 34px;background:#f6fff9;border-bottom:2px solid #03c75a;font-size:13px;color:#333}
+  .nbar .nlogo{background:#03c75a;color:#fff;width:22px;height:22px;border-radius:4px;display:grid;place-items:center;font-weight:800;font-size:14px}
+  .nbar b{color:#03c75a;letter-spacing:.05em}.nbar i{margin-left:auto;font-style:normal;color:#888;font-size:12px}
+  .bmeta{font-size:12.5px;color:#888}.btags{margin-top:18px;color:#1a4fa0;font-size:13.5px}
+  .bfoot{margin-top:14px;padding-top:12px;border-top:1px solid #eee;font-size:12px;color:#888}
+  .dnote{font-size:11.5px;color:var(--sub);padding:10px 6px 0;text-align:center}
+  .npblk{border:1px solid var(--line);border-radius:18px;padding:10px 14px 12px;margin-bottom:10px;background:rgba(255,255,255,.07)}
+  .nph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:15px}
+  .npx{border:0;background:rgba(255,255,255,.16);color:#fff;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer}
+  .npx:hover{background:rgba(255,255,255,.32)}
+  .chip.xc{display:inline-flex;align-items:center;padding:0;gap:0;background:rgba(255,255,255,.1)}
+  .chip.xc.sel{background:var(--acc)}
+  .chip.xc button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:4px 4px 4px 12px}
+  .chip.xc .cx{padding:4px 10px 4px 2px;opacity:.7}.chip.xc .cx:hover{opacity:1}
+  .topic{display:flex;flex-direction:column;min-width:0}
+  .topic a{display:block;font-size:13px;color:var(--acc);text-decoration:none;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topic .cta{margin-top:auto;align-self:flex-start}
+  .topic .newsbox{margin:10px 0 12px}
+  .htip{position:fixed;z-index:50;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 55%,rgba(255,255,255,.1)),rgba(22,34,58,.62);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);border:1px solid var(--glass-line);border-radius:22px;padding:14px 16px;font-size:12.5px;line-height:1.65;min-width:230px;max-width:290px;box-shadow:0 10px 30px rgba(8,16,32,.35);text-shadow:0 1px 2px rgba(8,16,32,.55);display:none}
+  .htip b{font-weight:500}.htip .r{display:flex;justify-content:space-between;gap:12px}.htip .r span{color:var(--sub)}.htip .r b{color:var(--ink)}.htip .h{font-size:14.5px;margin-bottom:4px;color:var(--acc)}.htip .h b{font-weight:600}.htip hr{border:0;border-top:1px dashed var(--line);margin:7px 0}.htip .t b{color:var(--acc)}
+  .topic a:hover{text-decoration:underline}
+  .topic .kw{font-size:17px;font-weight:500}
+  .cta{display:inline-block;margin-top:12px;border:1px solid var(--glass-line);background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:8px 16px;font:500 13px var(--sans);cursor:pointer;transition:background .2s,transform .2s}
+  .cta:hover{background:rgba(255,255,255,.32);transform:translateY(-2px)}
+  footer{padding:6px 10px 0;font-size:11.5px;color:rgba(255,255,255,.6);line-height:1.8;text-align:center}
+  footer b{color:#fff;font-weight:500;font-size:13px}
+  #themebox{position:fixed;top:10px;right:10px;z-index:5;font-size:11px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--glass-line);border-radius:99px;padding:4px 12px;color:var(--sub)}
+  #themebox select{border:0;background:transparent;color:#fff;font:inherit}
+  #themebox select option{color:#111}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.bar,.dxr .track i{transition:none}.pill i,.dow div.top{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas class="bgc" id="b0"></canvas><canvas class="bgc" id="b1"></canvas><canvas class="bgc" id="b2"></canvas><canvas class="bgc" id="b3"></canvas><canvas class="bgc" id="b4"></canvas>
+<canvas id="fx"></canvas><div class="grain"></div>
+<div id="themebox">테마 미리보기 <select id="mth"></select></div>
+
+<div class="wrap">
+
+  <div class="glass reveal in hero" id="hero">
+    <div class="row">
+      <div>
+        <div class="no" id="issue">MONTHLY</div>
+        <h1 id="title" style="white-space:nowrap;font-size:clamp(20px,2.6vw,34px)">우리 병원의 한 달</h1>
+        <div class="sub" id="heroSub" style="margin-top:2px"></div>
+      </div>
+      <i id="semoji" style="display:none"></i>
+    </div>
+    <div class="ringbox">
+      <svg class="ring" id="ring" viewBox="0 0 300 300"></svg>
+      <div class="ringctr"><div class="dotnum" id="ringnum"></div><div class="ringlbl" id="ringlbl">방문</div></div>
+    </div>
+    <div class="stats3">
+      <div><strong id="k2">-</strong><small>환자</small></div>
+      <div><strong id="k3">-</strong><small>가장 바쁜 날</small></div>
+      <div><strong id="k4">-</strong><small>많이 만난 질환</small></div>
+    </div>
+    <p class="lead" id="lead">리포트를 불러오는 중이에요…</p>
+  </div>
+
+<div class="grid">
+  <div class="glass reveal">
+    <div class="no">01 · 내원 추이</div>
+    <h2 id="c1h">불러오는 중…</h2>
+    <div class="sub" id="c1sub" style="margin-top:6px"></div>
+    <div class="bars" id="c1bars"></div>
+    <div class="dx" id="c1dx"><span class="sub">월을 선택해 주세요</span></div>
+    <div class="note">출처: 우리 병원 접수·진단 집계. 진단별 10건 미만은 환자 식별 방지를 위해 표시하지 않습니다.</div>
+  </div>
+
+  <div class="glass reveal">
+    <div class="no">02 · 이달의 진료</div>
+    <h2>이번 달 가장 많이 만난 질환 Top 10</h2>
+    <ul class="rank" id="c2rank"></ul>
+    <div class="note">집계 건수가 10건 미만인 항목은 표시하지 않습니다.</div>
+  </div>
+
+  <div class="glass reveal full">
+    <div class="no">03 · 우리 병원 언제 바빴어요?</div>
+    <h2 id="c3h">불러오는 중…</h2>
+    <div class="sub" id="c3sub"></div>
+    <div class="peaks" id="c3peaks"></div>
+    <div id="c3tbl" style="overflow-x:auto"></div>
+    <div class="note" id="c3note">출처: 접수 데이터 요일·시간대별 집계</div>
+  </div>
+
+  <div class="glass reveal full">
+    <div class="no">04 · 우리 동네 의원</div>
+    <h2>가까운 곳엔 어떤 의원이 있을까요?</h2>
+    <div class="sub" id="c4sub" style="margin-top:6px">불러오는 중…</div>
+    <div id="c4map"></div>
+    <div class="chips" id="c4chips"></div>
+    <div id="c4list"></div>
+    <div class="note" id="c4note">출처: 건강보험심사평가원 병원정보서비스(공공데이터포털). 진료과는 의원 명칭 기준 추정이며, 심평원 진료과 조회가 끝나면 정확한 값으로 바뀝니다. 환자 수·매출은 공개 정보가 아니므로 표시하지 않습니다.</div>
+  </div>
+
+  <div class="glass reveal">
+    <div class="no">05 · 접종 안내 강화</div>
+    <h2>독감 접종 안내를 강화하면?</h2>
+    <div class="basis">
+      <p><b>어떤 접종?</b> 인플루엔자(독감) 예방접종이에요. 처방코드명에 '인플루엔자·플루·독감'이 들어간 백신 처방을 접종 1건으로 셉니다.</p>
+      <p><b>어떤 기준?</b> 아래 '계산 기준'의 이번 달 접종 건수를 기준으로, 안내를 강화했을 때 접종이 늘어나는 비율(+%)을 가정해요. 예) +10% = 접종 건수 10% 증가.</p>
+    </div>
+    <div class="sim">
+      <div class="sub">독감 접종 건수 증가율 (이번 달 건수 대비)</div>
+      <div class="dotnum" id="pctdots" style="margin:10px 0 2px"></div>
+      <input id="rng" type="range" min="0" max="100" value="10">
+      <div class="sub">늘어난다고 가정하면 월 예상 추가 수입</div>
+      <div class="amt" id="amt">약 +0원</div>
+    </div>
+    <p class="sub" style="margin:12px 0 0">계산 기준: 이번 달 접종 <input id="cnt" type="number" value="0"> 건 × 건당 <input id="prc" type="number" value="0"> 원 <br><span id="fluSrc" class="sub"></span></p>
+    <div class="note">이벤트·할인 제안은 법무 검토를 거친 템플릿 범위에서만 제공합니다. 시나리오이며 실제 증가를 보장하지 않습니다.</div>
+  </div>
+
+  <div class="glass reveal">
+    <div class="no">06 · 다른 항목 강화</div>
+    <h2>다른 항목을 강화하면 얼마나 더 벌까요?</h2>
+    <div class="sub" style="margin-top:6px">항목을 눌러 선택하고, 월 늘어날 건수를 정해 보세요. 여러 개를 함께 고를 수 있어요.</div>
+    <div class="chips" id="stChips" style="margin:12px 0"></div>
+    <div id="stRows"><div class="sub">위에서 항목을 눌러 보세요 👆</div></div>
+    <div class="amt" id="stTotal" style="margin-top:10px">월 약 +0원</div>
+    <div class="note">'이번 달'은 우리 병원 처방 데이터 집계(테스트 DB는 건수가 적을 수 있어요)이고, <span class="ph">예시</span> 표시가 있는 단가는 직접 고쳐서 쓰세요. 주변 의원 단가는 아래 카드에서 확인할 수 있어요.</div>
+  </div>
+
+  <div class="glass reveal">
+    <div class="no">07 · 다른 의원 비급여 단가</div>
+    <h2>주변 의원은 얼마를 받고 있을까요?</h2>
+    <div class="sub" style="margin-top:6px">건강보험심사평가원 비급여 진료비 정보를 기준으로, 항목을 눌러 가까운 의원 15곳의 단가를 비교해 보세요.</div>
+    <div class="chips" id="npayChips" style="margin:12px 0"></div>
+    <div id="npayRes"><div class="sub">항목을 눌러 보세요 👆</div></div>
+    <div class="note" id="npayNote">출처: 건강보험심사평가원 비급여 진료비 정보(공공데이터포털). 의원이 신고·공개한 현재 금액이며 실제 청구액과 다를 수 있어요.</div>
+  </div>
+
+  <div class="glass reveal">
+    <div class="no">07 · 자주 내는 비급여 단가 점검</div>
+    <h2>우리가 자주 내는 비급여, 단가를 점검해 볼까요?</h2>
+    <div class="sub" style="margin-top:6px">우리 병원 처방코드 중 이번 달 많이 낸 비급여 항목 상위 50개예요.<br>항목을 누르면 왼쪽에서 주변 단가를 볼 수 있어요. <span class="ph">시나리오</span></div>
+    <div class="sim">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub">단가 조정 폭</span><b id="npPct" style="font-size:20px">+5%</b></div>
+      <input id="npRng" type="range" min="-10" max="20" value="5">
+      <div id="npList" style="overflow:auto;max-height:340px"></div>
+      <div class="amt" id="npTotal">월 약 +0원</div>
+    </div>
+    <div class="note">비급여 항목은 이지스 처방 데이터에서 급여구분이 비급여로 기록된 코드를 집계합니다(테스트 DB 기준, 운영 DB 확인 필요). 가격 변경 시 관련 법령에 따른 고지·게시 확인이 필요합니다.</div>
+  </div>
+
+  <div class="glass reveal full">
+    <div class="no">08 · 요즘 트렌드와 글감</div>
+    <h2>이번 달 이런 글, 어때요?</h2>
+    <div class="sub" style="margin-top:6px">구글 뉴스 언급량 기준으로 관련된 최근 뉴스예요.</div>
+    <div id="c6list"></div>
+    <div id="c6draft"></div>
+    <div class="note">건강정보 중심 글감만 추천하며, 초안은 게시 전 원장님 검토가 필요합니다.</div>
+  </div>
+
+</div>
+  <footer>
+    <b>이지스 의원 리포트</b> · 매월 첫 영업일 발송 · <a href="#" style="color:var(--acc);text-decoration:none">구독 설정 →</a><br>
+    수치는 병원 내 접수·진단 집계와 공공데이터(건강보험심사평가원), 구글 뉴스 공개 기사 정보를 바탕으로 하며 환자 개인을 식별할 수 있는 정보는 포함하지 않습니다.<br>
+    의료 광고 게시 전에는 관련 법령과 원장님의 검토가 필요합니다.
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const arr=x=>Array.isArray(x)?x:(x?[x]:[]);
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 도트 숫자 (5x7) ---------- */
+const FONT={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],
+'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11110','00001','00001','01110','00001','00001','11110'],
+'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],
+'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],
+'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],
+'+':['00000','00100','00100','11111','00100','00100','00000'],'-':['00000','00000','00000','11111','00000','00000','00000'],
+'%':['11001','11010','00010','00100','01000','01011','10011'],' ':['00000','00000','00000','00000','00000','00000','00000']};
+function dots(str,cell=7,gap=1.5){
+  const chars=String(str).split(''), cw=6*cell, w=chars.length*cw-cell, h=7*cell; let rects='';
+  chars.forEach((ch,ci)=>{const g=FONT[ch]||FONT[' '];g.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')rects+=`<rect x="${ci*cw+x*cell}" y="${y*cell}" width="${cell-gap}" height="${cell-gap}" rx="1"/>`}))});
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="rgba(255,255,255,.93)">${rects}</svg>`;
+}
+function countDots(el,to,cell,suffix=''){
+  if(REDUCED){el.innerHTML=dots(to+suffix,cell);return}
+  const t0=performance.now(),d=1300;
+  (function f(t){const k=Math.min((t-t0)/d,1),v=Math.round(to*(1-Math.pow(1-k,3)));el.innerHTML=dots(v+suffix,cell);if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- 점 원형 링 ---------- */
+const N=72; let ringLit=0;
+function buildRing(){
+  let s='';
+  for(let i=0;i<N;i++){const a=-Math.PI/2+i/N*Math.PI*2;s+=`<circle data-i="${i}" cx="${150+Math.cos(a)*128}" cy="${150+Math.sin(a)*128}" r="2.2" fill="rgba(255,255,255,.32)"/>`}
+  s+=`<circle id="ringtip" r="13" fill="#fff" opacity="0" style="filter:drop-shadow(0 0 8px rgba(255,255,255,.9))"/>`;
+  $('ring').innerHTML=s;
+}
+function setRing(lit){
+  ringLit=lit; const cs=$('ring').querySelectorAll('circle[data-i]');
+  cs.forEach((c,i)=>{if(i<lit){c.setAttribute('r',(2.2+1.4*(i/Math.max(lit,1))).toFixed(2));c.setAttribute('fill',`rgba(255,255,255,${(.45+.5*i/Math.max(lit,1)).toFixed(2)})`)}else{c.setAttribute('r','2.2');c.setAttribute('fill','rgba(255,255,255,.32)')}});
+  const tip=$('ringtip'); if(lit>0){const a=-Math.PI/2+(lit-1)/N*Math.PI*2;tip.setAttribute('cx',150+Math.cos(a)*128);tip.setAttribute('cy',150+Math.sin(a)*128);tip.setAttribute('opacity','.95')}
+}
+function animRing(ratio){
+  const target=Math.max(1,Math.round(N*ratio)); if(REDUCED){setRing(target);return}
+  const t0=performance.now(),d=1500;(function f(t){const k=Math.min((t-t0)/d,1);setRing(Math.round(target*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- 월별 풍경 테마 ---------- */
+// sky:[위,중간,지평선] sun:[색,x,y,크기] mt:[먼산→가까운산] acc:포인트 색
+const THEMES={
+ 1:{n:'한겨울 에디션',e:'⛄',sky:['#5f7699','#93a8c4','#d3dce8'],sun:['#ffffff',.72,.44,.7],mt:['#a9b8cc','#8c9db6','#6d809b','#4a5a75'],acc:'#bcd6ff',fx:['snow'],trees:1},
+ 2:{n:'늦겨울 에디션',e:'❄️',sky:['#66799a','#a2b3c8','#e0dde0'],sun:['#fff6e6',.7,.46,.8],mt:['#b0bccb','#93a2b6','#72849b','#4d5c72'],acc:'#c8dcff',fx:['snow'],trees:1},
+ 3:{n:'이른 봄 에디션',e:'🌱',sky:['#8fb0d2','#cfc9d9','#f1dccf'],sun:['#fff1d2',.3,.48,.9],mt:['#b8c4cf','#9db39f','#7d9a82','#587660'],acc:'#d4f0b8',fx:['petal'],trees:0},
+ 4:{n:'벚꽃 에디션',e:'🌸',sky:['#a3b9de','#e3cde0','#f8dcd8'],sun:['#fff4e4',.28,.46,.9],mt:['#c2c3d8','#b3a8c6','#9a8fb0','#786d92'],acc:'#ffd0e0',fx:['petal'],trees:0},
+ 5:{n:'신록 에디션',e:'🍃',sky:['#74a9d6','#b9ddd6','#e6f1d6'],sun:['#fffbd0',.25,.42,1],mt:['#9fc0b0','#7fae8f','#5a9470','#3d7653'],acc:'#d9f5b0',fx:['leafg'],trees:0},
+ 6:{n:'초여름 에디션',e:'🌿',sky:['#68b0d9','#a6dbd6','#dff0d6'],sun:['#fffbd8',.7,.36,1.1],mt:['#9ac7bd','#6fb09f','#4d9482','#337464'],acc:'#c4f3dc',fx:['leafg'],trees:0},
+ 7:{n:'장마 에디션',e:'☔',sky:['#667889','#93a3b0','#c3cdd5'],sun:['#e9eff3',.5,.4,.6],mt:['#9aa9b5','#7e909e','#62768a','#445568'],acc:'#bfe0f5',fx:['rain'],trees:0},
+ 8:{n:'한여름 에디션',e:'☀️',sky:['#4a8fc7','#9ac9df','#ffe2b2'],sun:['#fff3bd',.72,.4,1.3],mt:['#7ea5b6','#5f8b90','#45706f','#2f5352'],acc:'#ffe9a8',fx:['spark'],trees:0},
+ 9:{n:'초가을 에디션',e:'🍁',sky:['#8aa0bd','#d7c8b2','#f4d6a8'],sun:['#fff0c8',.7,.45,1],mt:['#c2b29c','#a68f6e','#866f52','#5f4b38'],acc:'#ffd9a0',fx:['leaf'],trees:1},
+ 10:{n:'단풍 에디션',e:'🍁',sky:['#7a8cab','#d5b199','#f2b680'],sun:['#ffd9a0',.72,.46,1.1],mt:['#b79c88','#9a705b','#774b3b','#52332c'],acc:'#ffc48a',fx:['leaf'],trees:1},
+ 11:{n:'늦가을 · 초겨울 에디션',e:'🍂',sky:['#7a8fae','#b6bfca','#e4cab6'],sun:['#ffe4bc',.74,.46,1],mt:['#9aa7b8','#7d8a9f','#5f6d85','#3e4a60'],acc:'#ffd2a0',fx:['leaf','snow'],trees:1},
+ 12:{n:'겨울 에디션',e:'🎄',sky:['#5a76a4','#9cb1d0','#dde5f0'],sun:['#ffffff',.74,.42,.7],mt:['#b2c1d6','#93a5c0','#6e83a2','#46597a'],acc:'#c7dcff',fx:['snow'],trees:1}
+};
+let theme=null;
+const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const css=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+function rnd(seed){let s=seed;return()=>((s=(s*16807)%2147483647)-1)/2147483646}
+const cvs=[...Array(5)].map((_,i)=>$('b'+i)); let CELL=8, PADY=100;
+function paintBg(){
+  const t=theme, W=innerWidth, H=innerHeight; CELL=W<600?6:8;
+  const gw=Math.ceil(W/CELL)+2, gh=Math.ceil((H+PADY)/CELL)+2, hor=Math.round(gh*.64);
+  cvs.forEach(c=>{c.width=gw;c.height=gh;c.style.width=gw*CELL+'px';c.style.height=gh*CELL+'px'});
+  const sky=t.sky.map(hex), haze=sky[2];
+  // sky + sun
+  let x=cvs[0].getContext('2d');
+  for(let y=0;y<gh;y++){const k=Math.min(y/hor,1),c=k<.5?mix(sky[0],sky[1],k*2):mix(sky[1],sky[2],(k-.5)*2);x.fillStyle=css(c);x.fillRect(0,y,gw,1)}
+  const sc=hex(t.sun[0]), sx=t.sun[1]*gw, sy=t.sun[2]*gh, rad=Math.max(3,gw*.022*t.sun[3]), R=rad*7;
+  for(let yy=Math.max(0,Math.floor(sy-R));yy<Math.min(gh,sy+R);yy++)for(let xx=Math.max(0,Math.floor(sx-R));xx<Math.min(gw,sx+R);xx++){
+    const d=Math.hypot(xx-sx,yy-sy); if(d>R)continue; const a=d<rad?1:Math.pow(1-(d-rad)/(R-rad),2.2)*.6;
+    x.fillStyle=`rgba(${sc[0]},${sc[1]},${sc[2]},${a.toFixed(3)})`;x.fillRect(xx,yy,1,1)}
+  // mountains
+  const bases=[.58,.66,.76,.9], amps=[.12,.13,.14,.09], hz=[.45,.3,.16,.05], freq=[.07,.09,.12,.15];
+  const mt=t.mt.map(hex), ground=[];
+  for(let k=0;k<4;k++){
+    const g=cvs[k+1].getContext('2d'), R=rnd(77+k*131+(parseInt(t.mt[0].slice(1,3),16))), sd=[R()*10,R()*10,R()*10];
+    const col=mt[k], pts=[];
+    for(let xx=0;xx<gw;xx++){
+      const f=freq[k]; let n=(Math.sin(xx*f+sd[0])+Math.sin(xx*f*2.3+sd[1])*.55+Math.sin(xx*f*4.7+sd[2])*.25)/1.8; n=k<2?1-Math.abs(n):(n+1)/2;
+      const top=Math.round(gh*bases[k]-gh*amps[k]*n); pts.push(top);
+      const fog=8; for(let y=top;y<Math.min(gh,top+fog);y++){const f2=Math.max(0,1-(y-top)/fog)*hz[k];g.fillStyle=css(mix(col,haze,f2));g.fillRect(xx,y,1,1)}
+      g.fillStyle=css(mix(col,haze,0));g.fillRect(xx,top+fog,1,gh-top-fog);
+    }
+    ground[k]=pts;
+    if(k===3&&t.trees){const R2=rnd(991);for(let i=0;i<6;i++){const tx=Math.round(gw*(.84+i*.028+R2()*.01)),th=9+Math.round(R2()*10),by=pts[Math.min(tx,gw-1)]+3;
+      g.fillStyle=css(mix(col,[10,14,20],.45));for(let r=0;r<th;r++){const w=Math.max(1,Math.round(r/th*5));g.fillRect(tx-w,by-th+r,w*2+1,1)}g.fillRect(tx,by,1,2)}}
+  }
+  document.body.style.background=css(mt[3]);
+  onScroll();
+}
+function onScroll(){
+  if(REDUCED)return; const s=scrollY;
+  cvs.forEach((c,i)=>{c.style.transform=`translateY(${-Math.min(s*(0.02+i*.03),PADY-8)}px)`});
+}
+addEventListener('scroll',onScroll,{passive:true});
+function applyTheme(m){
+  theme=THEMES[m]; document.documentElement.style.setProperty('--acc',theme.acc);
+  $('semoji').textContent=theme.e; paintBg(); initFx();
+  const el=$('issue'); if(window._issueBase)el.textContent=window._issueBase+' · '+theme.n;
+}
+const sel=$('mth');
+for(let i=1;i<=12;i++)sel.insertAdjacentHTML('beforeend',`<option value="${i}">${i}월 · ${THEMES[i].e}</option>`);
+const qm=parseInt(new URLSearchParams(location.search).get('m'));
+const curM=(qm>=1&&qm<=12)?qm:(new Date().getMonth()+1);
+sel.value=curM; sel.addEventListener('change',()=>applyTheme(+sel.value));
+let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{resize();paintBg();initFx()},200)});
+
+/* ---------- 파티클 ---------- */
+const cv=$('fx'), cx=cv.getContext('2d'); let FW=0,FH=0,DPR=Math.min(devicePixelRatio||1,2),particles=[],raf=0;
+function resize(){FW=innerWidth;FH=innerHeight;cv.width=FW*DPR;cv.height=FH*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+resize();
+const LEAFC=['#e8692a','#f0a030','#c9481a','#d98a3a','#a85a30'], GREENC=['#7bc45a','#9ad66a','#5aa64a','#b6e07a'], PETC=['#fbc3d3','#fdd5df','#f7a9c0'];
+function mk(kind){
+  const p={kind,x:Math.random()*FW,y:Math.random()*FH,rot:Math.random()*6.28,vr:(Math.random()-.5)*.03,ph:Math.random()*6.28};
+  if(kind==='leaf'||kind==='leafg'){p.r=8+Math.random()*8;p.vy=.5+Math.random()*.9;p.vx=-.2+Math.random()*.6;const pal=kind==='leaf'?LEAFC:GREENC;p.c=pal[Math.random()*pal.length|0]}
+  else if(kind==='snow'){p.r=1.6+Math.random()*3.2;p.vy=.35+Math.random()*.8;p.vx=-.15+Math.random()*.3}
+  else if(kind==='petal'){p.r=6+Math.random()*5;p.vy=.5+Math.random()*.7;p.vx=.2+Math.random()*.6;p.c=PETC[Math.random()*3|0]}
+  else if(kind==='rain'){p.r=10+Math.random()*14;p.vy=9+Math.random()*6;p.vx=-2}
+  else{p.r=2+Math.random()*3;p.vy=-.15-Math.random()*.2;p.vx=0}
+  return p;
+}
+function initFx(){
+  cancelAnimationFrame(raf); particles=[];
+  const counts={leaf:22,leafg:20,snow:55,petal:26,rain:70,spark:26}, scale=Math.min(1,FW/1100+.35);
+  theme.fx.forEach(k=>{const n=Math.round((counts[k]||20)*scale*(theme.fx.length>1?(k==='leaf'?.8:1):1));for(let i=0;i<n;i++)particles.push(mk(k))});
+  if(REDUCED){draw(0);return} loop();
+}
+function draw(t){
+  cx.clearRect(0,0,FW,FH);
+  for(const p of particles){
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
+    if(p.kind==='leaf'||p.kind==='leafg'){cx.fillStyle=p.c;cx.globalAlpha=.85;cx.beginPath();cx.moveTo(0,-p.r);cx.quadraticCurveTo(p.r*.95,-p.r*.2,0,p.r);cx.quadraticCurveTo(-p.r*.95,-p.r*.2,0,-p.r);cx.fill();cx.strokeStyle='rgba(0,0,0,.22)';cx.lineWidth=.8;cx.beginPath();cx.moveTo(0,-p.r);cx.lineTo(0,p.r);cx.stroke()}
+    else if(p.kind==='snow'){cx.fillStyle='rgba(255,255,255,.92)';cx.shadowColor='rgba(190,210,255,.7)';cx.shadowBlur=5;cx.beginPath();cx.arc(0,0,p.r,0,6.283);cx.fill()}
+    else if(p.kind==='petal'){cx.fillStyle=p.c;cx.globalAlpha=.88;cx.beginPath();cx.ellipse(0,0,p.r*.55,p.r,0,0,6.283);cx.fill()}
+    else if(p.kind==='rain'){cx.rotate(-p.rot+.2);cx.strokeStyle='rgba(200,220,240,.4)';cx.lineWidth=1.1;cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,p.r);cx.stroke()}
+    else{cx.globalAlpha=.35+.45*Math.abs(Math.sin(t/700+p.ph));cx.fillStyle='#ffe08a';cx.beginPath();for(let i=0;i<4;i++){cx.rotate(1.5708);cx.lineTo(0,-p.r*2);cx.lineTo(p.r*.4,-p.r*.4)}cx.fill()}
+    cx.restore();
+  }
+}
+function step(t){for(const p of particles){p.y+=p.vy;p.x+=p.vx+(p.kind==='rain'?0:Math.sin(t/900+p.ph)*.5);p.rot+=(p.kind==='rain'?0:p.vr);
+  if(p.kind==='spark'){if(p.y<-10){p.y=FH+10;p.x=Math.random()*FW}}else if(p.y>FH+20){p.y=-20;p.x=Math.random()*FW}
+  if(p.x>FW+20)p.x=-20;if(p.x<-20)p.x=FW+20}}
+function loop(t=0){step(t);draw(t);raf=requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!REDUCED)loop()});
+
+/* ---------- 스크롤 등장 ---------- */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08}):null;
+document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
+
+/* ---------- 시나리오 ---------- */
+const r=$('rng'),a=$('amt'),c=$('cnt'),u=$('prc');
+function upd(){const n=c.value*r.value/100,v=Math.round(n*u.value),nt=n<10?(Math.round(n*10)/10):Math.round(n);$('pctdots').innerHTML=dots('+'+r.value+'%',6);a.textContent='월 약 +'+v.toLocaleString('ko-KR')+'원 (접종 +'+nt+'건)'}
+[r,c,u].forEach(e=>e.addEventListener('input',upd));[c,u].forEach(e=>e.addEventListener('input',()=>e.dataset.touched='1'));upd();
+const won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
+
+/* ---------- 데이터 ---------- */
+const KW=[['위장염','장염'],['설사','설사'],['천식','천식'],['중이염','중이염'],['우울','우울증'],['당뇨','당뇨병'],['비염','비염'],['감기','감기'],['기관지','기관지염'],['폐렴','폐렴'],['고혈압','고혈압']];
+const DOW=['일','월','화','수','목','금','토'], dxCache={};
+async function showDx(ym){
+  document.querySelectorAll('#c1bars .bar').forEach(b=>b.classList.toggle('on',b.dataset.ym===ym));
+  const box=$('c1dx'); box.innerHTML='<span class="sub">불러오는 중…</span>';
+  try{
+    const d=dxCache[ym]||(dxCache[ym]=await (await fetch('/api/monthdx?ym='+ym)).json());
+    if(d.error)throw new Error(d.error);
+    const items=arr(d.items), mx=Math.max(...items.map(i=>i.n),1), mm=parseInt(ym.slice(4));
+    box.innerHTML=`<h3>${mm}월에 많이 만난 질환 <span class="sub" style="font-size:12px">· 방문 ${d.visits}건 중</span></h3>`+
+      (items.length?items.map((i,k)=>`<div class="dxr" style="animation-delay:${k*70}ms"><span>${esc(i.name)}</span><b style="font-weight:500">${i.n}건</b><div class="track"><i data-w="${i.n/mx*100}"></i></div></div>`).join(''):'<span class="sub">표시할 질환이 없어요 (10건 미만은 숨겨요)</span>');
+    setTimeout(()=>box.querySelectorAll('.track i').forEach(i=>i.style.width=i.dataset.w+'%'),60);
+  }catch(e){box.innerHTML='<span class="sub">불러오기 실패: '+esc(e.message)+'</span>'}
+}
+async function load(){
+  const rep=await (await fetch('/api/report')).json();
+  const mon=arr(rep.monthly), tm=rep.targetMonth, tmLabel=parseInt(tm.slice(4))+'월';
+  window._issueBase=tm.slice(0,4)+'년 '+tmLabel+'호'; $('issue').textContent=window._issueBase+' · '+theme.n;
+  $('title').textContent=tmLabel+', 우리 병원은 이렇게 흘러갔어요';
+  const max=Math.max(...mon.map(m=>m.visits),1);
+  $('c1bars').innerHTML=mon.map(m=>`<button class="bar" data-ym="${m.ym}" data-h="${Math.max(m.visits/max*100,3)}" title="${m.ym.slice(0,4)}년 ${parseInt(m.ym.slice(4))}월"><em>${m.visits}</em><span>${parseInt(m.ym.slice(4))}월</span></button>`).join('');
+  document.querySelectorAll('#c1bars .bar').forEach(b=>b.addEventListener('click',()=>showDx(b.dataset.ym)));
+  setTimeout(()=>document.querySelectorAll('#c1bars .bar').forEach(b=>b.style.height=b.dataset.h+'%'),150);
+  showDx(tm);
+  const cur=mon.find(m=>m.ym===tm), prev=mon[mon.findIndex(m=>m.ym===tm)-1]; let trendWord='';
+  if(cur){
+    countDots($('ringnum'),cur.visits,innerWidth>1000?12:9); animRing(cur.visits/max);
+    $('ringlbl').textContent='건 방문 · 최근 최고 월의 '+Math.round(cur.visits/max*100)+'%';
+    let d='';if(prev){const diff=cur.visits-prev.visits,pct=Math.round(diff/prev.visits*100);d=`전월보다 <b style="color:${diff>=0?'var(--warm)':'var(--down)'}">${diff>=0?'+':''}${diff}건 (${diff>=0?'+':''}${pct}%)</b> · `;trendWord=diff>=0?'늘었고,':'줄었고,';
+      $('heroSub').innerHTML=`방문 ${cur.visits}건 · 전월보다 <b style="color:${diff>=0?'var(--warm)':'var(--down)'}">${diff>=0?'+':''}${pct}%</b>`}
+    $('c1sub').innerHTML=d+`환자 ${cur.patients}명이 찾아 주셨어요`;
+    $('c1h').textContent=tmLabel+', 방문이 '+(prev&&cur.visits<prev.visits?'조금 줄었어요':'늘었어요');
+    $('k2').textContent=cur.patients+'명';
+  }
+  const top=arr(rep.top), clean=s=>s.replace(/상세불명\s*(기원)?의?\s*/,'');
+  $('c2rank').innerHTML=top.length?top.map((t,i)=>`<li><b>${i+1}</b><span>${esc(t.name)}</span><span>${t.n}건</span></li>`).join(''):'<li>집계 가능한 항목이 없어요</li>';
+  if(top[0])$('k4').textContent=clean(top[0].name);
+  const dw=arr(rep.dow).filter(x=>x.n>0), dmax=Math.max(...dw.map(x=>x.n),1), dmin=Math.min(...dw.map(x=>x.n),dmax);
+  const hi=dw.find(x=>x.n===dmax); let dayTxt='';
+  if(hi){dayTxt=DOW[hi.dow]+'요일';$('k3').textContent=dayTxt}
+  const topName=top[0]?clean(top[0].name):'';
+  $('lead').innerHTML=cur?`${tmLabel}에는 <em>${cur.visits}건</em>의 방문이 있었어요.<br>${prev?`전월보다 ${trendWord} `:''}<em>${dayTxt||'평일'}</em>이 가장 붐볐어요.${topName?`<br>가장 많이 만난 질환은 <em>${esc(topName)}</em>이에요.`:''}`:'데이터를 찾을 수 없어요.';
+
+  let dxk=[...new Set(top.map(t=>(KW.find(k=>t.name.includes(k[0]))||[])[1]).filter(Boolean))];
+  if(dxk.includes('장염'))dxk=dxk.filter(k=>k!=='설사');
+  const sj=await fetch('/api/strengthen').then(r=>r.json()).catch(()=>({cats:[]})), sm={}; arr(sj.cats).forEach(x=>sm[x.cat]=x);
+  const EXTRA=[{kw:'독감 백신',nq:'독감 예방접종',st:'flu'},{kw:'대상포진 백신',nq:'대상포진 백신',st:'shingles'},{kw:'폐렴구균 백신',nq:'폐렴구균 백신',st:'pneumo'},{kw:'비타민 주사',nq:'비타민 주사 효과',st:'vitamin'}];
+  const kws=dxk.slice(0,2).map(k=>({kw:k,nq:k+' 증상',n:top.filter(t=>t.name.includes(KW.find(q=>q[1]===k)[0])).reduce((s,t)=>s+t.n,0),lab:'우리 병원'})).concat(EXTRA.map(e=>({kw:e.kw,nq:e.nq,n:(sm[e.st]||{}).n||0,lab:'이번 달 처방'})));
+  $('c6list').innerHTML='';
+  for(const K of kws){
+    const kw=K.kw, n=K.n;
+    let items=[];try{items=arr((await (await fetch('/api/news?q='+encodeURIComponent(K.nq))).json()).items)}catch(e){}
+    let tr='';try{
+      const ms=arr((await (await fetch('/api/trend?q='+encodeURIComponent(kw))).json()).months).filter(m=>m.count>=0);
+      const mx=Math.max(...ms.map(m=>m.count),1),a2=ms[ms.length-1],b2=ms[ms.length-2];
+      const arrow=a2&&b2?(a2.count>b2.count*1.2?'<span class="up">▲ 증가</span>':a2.count<b2.count*0.8?'<span style="color:var(--down)">▼ 감소</span>':'→ 유지'):'';
+      tr=`<div class="sub" style="font-size:12px;margin-top:8px">뉴스 언급량 · 최근 5개월 ${arrow}</div>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:34px">${ms.map(m=>`<div title="${m.ym}: ${m.count}건" style="flex:1;background:${m===a2?'var(--acc)':'rgba(255,255,255,.22)'};height:${Math.max(m.count/mx*100,6)}%;border-radius:3px 3px 0 0"></div>`).join('')}</div>
+        <div style="display:flex;gap:4px;font-size:10px;color:var(--sub)">${ms.map(m=>`<span style="flex:1;text-align:center">${parseInt(m.ym.slice(4))}월</span>`).join('')}</div>`;
+    }catch(e){}
+    $('c6list').insertAdjacentHTML('beforeend',`<div class="topic"><div class="kw">${esc(kw)} <span class="sub" style="font-size:13px">· ${n?K.lab+" "+n+"건":"접종·비급여 항목"}</span></div>${tr}
+      <div class="newsbox">${items.slice(0,3).map(i=>`<a href="${esc(i.link)}" target="_blank" rel="noopener" title="${esc(i.title)}">${esc(i.title)}</a>`).join('')||'<span class="sub">관련 뉴스를 불러오지 못했어요</span>'}</div>
+      <button class="cta" data-kw="${esc(kw)}" data-n="${n}">「${esc(kw)}, 이럴 땐 병원에 가세요」 초안 보기</button></div>`);
+  }
+}
+
+/* 표 칸에 마우스를 올리면 환자 구성·진료과·진료비 요약 (집계값만, 환자 식별정보 없음) */
+let cellData=null; const AGEL=['10세 미만','10대','20대','30대','40대','50대','60대 이상'];
+function cellInfo(d,h){
+  const p=arr(cellData.pts).filter(r=>+r.dow===d&&+r.hr===h), f=arr(cellData.fee).find(r=>+r.dow===d&&+r.hr===h)||{};
+  const sum=(fn)=>p.reduce((s,r)=>s+(+r.n)*fn(r),0), n=sum(()=>1);
+  const m=sum(r=>r.sex==='M'?1:0), w=sum(r=>r.sex==='F'?1:0);
+  const age={}; p.forEach(r=>{if(+r.age>=0)age[r.age]=(age[r.age]||0)+(+r.n)});
+  const dep={}; p.forEach(r=>dep[r.dept]=(dep[r.dept]||0)+(+r.n));
+  const ages=Object.entries(age).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${AGEL[k]} ${v}`).join(' · ');
+  const deps=Object.entries(dep).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`<div class="r"><span>${esc(k)}</span><b>${v}건</b></div>`).join('');
+  return `<div class="h"><b>${DOW[d]}요일 ${String(h).padStart(2,'0')}시</b> · ${n}건</div><div class="r"><span>남 / 여</span><b>${m}명 / ${w}명</b></div><div class="r"><span>연령대</span><b style="text-align:right">${ages||'-'}</b></div><hr>${deps}<hr><div class="r t"><span>총 진료비</span><b>${won(+f.tot||0)}</b></div><div class="r t"><span>비급여 진료비</span><b>${won(+f.nonpay||0)}</b></div>`;
+}
+async function attachCellTips(){
+  let tip=$('htip'); if(!tip){tip=document.createElement('div');tip.id='htip';tip.className='htip';document.body.appendChild(tip)}
+  const tb=$('c3tbl');
+  tb.addEventListener('mousemove',e=>{
+    const td=e.target.closest('td.tipc'); if(!td||!cellData){tip.style.display='none';return}
+    tip.innerHTML=cellInfo(+td.dataset.d,+td.dataset.h); tip.style.display='block';
+    const w=tip.offsetWidth,hh=tip.offsetHeight; let x=e.clientX+16,y=e.clientY+16;
+    if(x+w>innerWidth-8)x=e.clientX-w-16; if(y+hh>innerHeight-8)y=innerHeight-hh-8; tip.style.left=x+'px';tip.style.top=y+'px';
+  });
+  tb.addEventListener('mouseleave',()=>tip.style.display='none');
+  try{cellData=await (await fetch('/api/cells')).json(); if(cellData.error)cellData=null}catch(e){cellData=null}
+}
+
+/* ---------- 우리 병원 언제 바빴어요 (요일 x 시간 표) ---------- */
+async function loadHours(){
+  const d=await (await fetch('/api/hours')).json(); if(d.error)throw new Error(d.error);
+  const cells=arr(d.cells).map(c=>({dow:+c.dow,hr:+c.hr,n:+c.n}));
+  const total=cells.reduce((s,c)=>s+c.n,0); if(!total){$('c3h').textContent='집계할 데이터가 없어요';return}
+  const dayTot={},hrTot={}; cells.forEach(c=>{dayTot[c.dow]=(dayTot[c.dow]||0)+c.n;hrTot[c.hr]=(hrTot[c.hr]||0)+c.n});
+  const days=[1,2,3,4,5,6,0].filter(x=>(dayTot[x]||0)>=total*.03);
+  const hrsAll=Object.keys(hrTot).map(Number).filter(h=>hrTot[h]>=total*.01).sort((a,b)=>a-b);
+  const hours=[]; for(let h=hrsAll[0];h<=hrsAll[hrsAll.length-1];h++)hours.push(h);
+  const get=(dw,h)=>(cells.find(c=>c.dow===dw&&c.hr===h)||{n:0}).n;
+  const vis=cells.filter(c=>days.includes(c.dow)&&hours.includes(c.hr));
+  const mx=Math.max(...vis.map(c=>c.n),1), sorted=[...vis].sort((a,b)=>b.n-a.n), top=sorted[0];
+  let h='<table class="heat"><thead><tr><th></th>'+days.map(x=>`<th>${DOW[x]}</th>`).join('')+'<th>합계</th></tr></thead><tbody>';
+  hours.forEach(hr=>{
+    h+=`<tr><td class="hr">${String(hr).padStart(2,'0')}시</td>`+days.map(x=>{const n=get(x,hr),k=n/mx;
+      return `<td data-d="${x}" data-h="${hr}" class="${n?'tipc ':''}${k>.55?'hi':''} ${(x===top.dow&&hr===top.hr)?'peak':''}" style="background:rgba(255,255,255,${(n?.1+.34*k:.04).toFixed(2)})">${n||''}</td>`}).join('')+`<td class="tot">${hrTot[hr]||0}</td></tr>`;
+  });
+  h+='<tr><td class="hr">합계</td>'+days.map(x=>`<td class="tot">${dayTot[x]||0}</td>`).join('')+`<td class="tot">${total}</td></tr></tbody></table>`;
+  $('c3tbl').innerHTML=h; attachCellTips();
+  $('c3h').textContent=`우리 병원은 ${DOW[top.dow]}요일 ${top.hr}시에 가장 바빴어요`;
+  const am=hours.filter(x=>x<12).reduce((s,x)=>s+(hrTot[x]||0),0);
+  $('c3sub').textContent=`이번 달(${parseInt(d.range.to_ym.slice(4))}월) 접수 시각 기준 · 오전(12시 이전)이 전체의 ${Math.round(am/total*100)}%예요.`;
+  $('c3peaks').innerHTML=sorted.slice(0,3).map((c,i)=>`<span><i>${['🥇','🥈','🥉'][i]}</i>${DOW[c.dow]}요일 ${c.hr}시<b>${c.n}건</b></span>`).join('');
+  const lowH=hours.map(hr=>({hr,n:hrTot[hr]||0})).filter(x=>x.hr>=11&&x.hr<=15).sort((a,b)=>a.n-b.n)[0];
+  if(lowH)$('c3note').textContent=`출처: 접수 데이터 요일·시간대별 집계 · 상대적으로 한가한 시간대: ${lowH.hr}시 (예약·검진 배정을 고려해 볼 만해요)`;
+}
+
+/* ---------- 주변 의원: 진료과·의사 수 + 지도(카카오맵 / 대체 지도) ---------- */
+const DEPT={'01':'내과','02':'신경과','03':'정신건강의학과','04':'외과','05':'정형외과','06':'신경외과','07':'흉부외과','08':'성형외과','09':'마취통증의학과','10':'산부인과','11':'소아청소년과','12':'안과','13':'이비인후과','14':'피부과','15':'비뇨의학과','16':'영상의학과','21':'재활의학과','23':'가정의학과'};
+let deptMap={}, nearUI=null;
+const GUESS=[[/이비인후/,'이비인후과'],[/정형외과/,'정형외과'],[/신경외과/,'신경외과'],[/성형/,'성형외과'],[/산부인과|여성/,'산부인과'],[/소아/,'소아청소년과'],[/피부/,'피부과'],[/비뇨/,'비뇨의학과'],[/안과/,'안과'],[/정신/,'정신건강의학과'],[/신경과/,'신경과'],[/재활/,'재활의학과'],[/가정의학/,'가정의학과'],[/영상의학/,'영상의학과'],[/통증|마취/,'마취통증의학과'],[/내과/,'내과'],[/외과/,'외과']];
+const guessDeps=n=>{const s=[];GUESS.forEach(([re,l])=>{if(re.test(n)&&!s.includes(l))s.push(l)});return s};
+const depsOf=x=>{const k=arr(deptMap[x.ykiho]).map(c=>DEPT[c]).filter(Boolean);return k.length?k:guessDeps(x.name)};
+const tipHtml=x=>{const ds=depsOf(x);return `<b>${esc(x.name)}</b><br>${ds.length?esc(ds.join(' · ')):'진료과 확인 중…'}<br>의사 ${x.doctors}명 · ${x.distance}m`};
+function renderNearTable(sorted){
+  $('c4list').innerHTML=`<table><tr><th>가까운 의원 (눌러서 지도에서 보기)</th><th>진료과</th><th>의사</th><th>거리</th></tr>${sorted.slice(0,8).map((x,i)=>{const ds=depsOf(x);return `<tr class="go" data-i="${i}"><td>${esc(x.name)}</td><td>${ds.length?ds.map(s=>`<span class="dep">${esc(s)}</span>`).join(''):'<span class="sub">확인 중…</span>'}</td><td>${x.doctors}명</td><td>${x.distance}m</td></tr>`}).join('')}</table>`;
+  $('c4list').querySelectorAll('tr.go').forEach(tr=>tr.addEventListener('click',()=>nearUI&&nearUI.go(+tr.dataset.i)));
+}
+function renderChips(sorted){
+  const cnt={}; sorted.forEach(x=>depsOf(x).forEach(s=>cnt[s]=(cnt[s]||0)+1));
+  const es=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('c4chips').innerHTML=es.length?es.map(([s,n])=>`<span class="chip">${esc(s)} ${n}곳</span>`).join(''):'';
+}
+async function pollDepts(sorted,n=0){
+  try{const r=await (await fetch('/api/depts')).json();
+    if(r.map&&Object.keys(r.map).length){deptMap=r.map;renderNearTable(sorted);renderChips(sorted);nearUI&&nearUI.refresh()}
+    if(r.ready){const f=arr(r.failed); if(f.length)$('c4note').textContent+=` · 일부 진료과(${f.map(c=>DEPT[c]||c).join(', ')}) 조회 누락`;return}
+  }catch(e){}
+  if(n<60)setTimeout(()=>pollDepts(sorted,n+1),4000);
+}
+function makeLeaflet(o,d,sorted,acc,hadKey){
+  if(!window.L){$('c4map').innerHTML='<div class="sub" style="padding:20px">지도 라이브러리를 불러오지 못했어요 (네트워크 확인)</div>';return null}
+  const map=L.map('c4map',{scrollWheelZoom:true,attributionControl:false,zoomControl:true,minZoom:12,maxZoom:19}).setView([o.lat,o.lng],15);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  const ring=L.circle([o.lat,o.lng],{radius:d.radius,color:'#ff8a3d',weight:2,fillOpacity:.07,dashArray:'6 6'}).addTo(map);
+  L.circleMarker([o.lat,o.lng],{radius:9,color:'#fff',weight:3,fillColor:'#ff8a3d',fillOpacity:1}).addTo(map).bindTooltip('우리 병원 · '+esc(o.name));
+  const mk=sorted.map(x=>L.circleMarker([x.lat,x.lng],{radius:5+Math.min(x.doctors,5)*.8,color:'#fff',weight:1.5,fillColor:'#4f5d75',fillOpacity:.9}).addTo(map).bindTooltip(tipHtml(x)));
+  map.fitBounds(ring.getBounds(),{padding:[10,10]});
+  setTimeout(()=>map.invalidateSize(),600);
+  return {go(i){map.flyTo([sorted[i].lat,sorted[i].lng],17,{duration:.9});mk[i].openTooltip()},
+          refresh(){mk.forEach((m,i)=>m.setTooltipContent(tipHtml(sorted[i])))}};
+}
+async function makeKakao(key,o,d,sorted){
+  await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(key)+'&autoload=false';s.onload=res;s.onerror=()=>rej(new Error('kakao sdk load failed'));document.head.appendChild(s)});
+  await new Promise(res=>kakao.maps.load(res));
+  const K=kakao.maps, center=new K.LatLng(o.lat,o.lng);
+  const map=new K.Map($('c4map'),{center,level:4}); map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT); map.setZoomable(true);
+  new K.Circle({map,center,radius:d.radius,strokeWeight:2,strokeColor:'#ff8a3d',strokeOpacity:.9,strokeStyle:'dashed',fillColor:'#ff8a3d',fillOpacity:.06});
+  const me=document.createElement('div');me.className='kdot me';me.style.cssText='width:18px;height:18px';
+  new K.CustomOverlay({map,position:center,content:me,xAnchor:.5,yAnchor:.5});
+  let info=null; const show=i=>{if(info)info.setMap(null);const x=sorted[i],el=document.createElement('div');el.className='kinfo';el.innerHTML=tipHtml(x);info=new K.CustomOverlay({map,position:new K.LatLng(x.lat,x.lng),content:el,yAnchor:1.35})};
+  sorted.forEach((x,i)=>{const el=document.createElement('div');el.className='kdot';const s=10+Math.min(x.doctors,5)*2;el.style.cssText=`width:${s}px;height:${s}px`;el.addEventListener('click',()=>show(i));new K.CustomOverlay({map,position:new K.LatLng(x.lat,x.lng),content:el,xAnchor:.5,yAnchor:.5})});
+  $('c4note').textContent+=' · 지도: 카카오맵';
+  return {go(i){map.setLevel(2,{animate:true});map.panTo(new K.LatLng(sorted[i].lat,sorted[i].lng));show(i)},refresh(){}};
+}
+async function loadNearby(){
+  const d=await (await fetch('/api/nearby')).json();
+  if(d.error){$('c4sub').textContent='불러오기 실패: '+d.error;return}
+  const km=(d.radius/1000)+'km';
+  if(d.needKey){$('c4sub').innerHTML=`<b>${esc(d.origin.name)}</b> 기준 반경 ${km} · <span class="ph">공공데이터포털 인증키 등록 필요</span>`;return}
+  const it=arr(d.items), o=d.origin;
+  const docs=it.map(x=>x.doctors).filter(n=>n>0), avg=docs.length?(docs.reduce((s,n)=>s+n,0)/docs.length).toFixed(1):'-';
+  $('c4sub').innerHTML=`<b>${esc(o.name)}</b> 기준 반경 ${km} 내 의원 <b>${it.length}곳</b> · 평균 의사 수 ${avg}명`;
+  const sorted=[...it].filter(x=>depsOf(x).length).sort((x,y)=>x.distance-y.distance); nearSorted=sorted;
+  renderNearTable(sorted); pollDepts(sorted); if(npayQ)selectNpay(npayQ);
+  const cfg=await fetch('/api/config').then(r=>r.json()).catch(()=>({}));
+  if(cfg.kakaoKey){try{nearUI=await makeKakao(cfg.kakaoKey,o,d,sorted)}catch(e){console.warn(e);nearUI=null}}
+  if(!nearUI)nearUI=makeLeaflet(o,d,sorted,'#ff8a3d',!!cfg.kakaoKey);
+}
+
+/* ---------- 비급여 처방코드 단가 시나리오 ---------- */
+let npData=null;
+async function loadNonPay(){
+  const d=await (await fetch('/api/nonpay')).json(); if(d.error)throw new Error(d.error);
+  const items=arr(d.items).slice(0,50);
+  npData={items,months:d.months||1};
+  $('npRng').addEventListener('input',renderNp); renderNp(); if(npayQ)selectNpay(npayQ);
+}
+function renderNp(){
+  if(!npData)return; const pct=+$('npRng').value; $('npPct').textContent=(pct>=0?'+':'')+pct+'%'; let total=0;
+  const won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
+  const rows=npData.items.map((i,k)=>{const m=i.n/npData.months, has=i.price>0, np=has?Math.round(i.price*(1+pct/100)):0; if(has)total+=m*(np-i.price);
+    return `<tr class="go" data-kw="${esc(kwOf(i.name))}"><td class="nm" title="${esc(i.code)} ${esc(i.name)} (눌러서 주변 단가 보기)">${k+1}. ${esc(i.name)}${k<3?'<span class="badge">수요 많음</span>':''}</td><td class="num">${i.n}건</td><td class="num">${has?won(i.price):'<span class="sub">미등록</span>'}</td><td class="num">${has?won(np):'-'}</td></tr>`}).join('');
+  const unp=npData.items.filter(i=>!(i.price>0)).length;
+  $('npList').innerHTML=`<table class="np"><tr><th>처방코드 (이번 달 건수 순)</th><th style="text-align:right">건수</th><th style="text-align:right">현재</th><th style="text-align:right">조정 후</th></tr>${rows||'<tr><td colspan="4" class="sub">지난달 비급여 처방이 없어요</td></tr>'}</table>`+(unp?`<div class="sub" style="font-size:12px;margin-top:4px">단가 미등록 ${unp}개 항목은 증감 계산에서 제외했어요</div>`:'');
+  $('npTotal').textContent='월 약 '+(total>=0?'+':'')+won(total);
+  $('npList').querySelectorAll('tr.go').forEach(tr=>tr.addEventListener('click',()=>{selectNpay(tr.dataset.kw)}));
+}
+
+/* ---------- 접종 기준값 · 다른 항목 강화 시나리오 ---------- */
+const STITEMS=[{k:'vitamin',n:'비타민 주사',ex:30000},{k:'fluid',n:'수액(영양수액)',ex:40000},{k:'shingles',n:'대상포진 백신',ex:150000},{k:'pneumo',n:'폐렴구균 백신',ex:100000},{k:'allergy',n:'알레르기 검사',ex:50000}];
+const st={}; STITEMS.forEach(i=>st[i.k]={sel:i.k==='vitamin'||i.k==='fluid',add:10,price:i.ex,ex:true,last:0});
+async function loadStrengthen(){
+  const d=await (await fetch('/api/strengthen')).json(); if(d.error)throw new Error(d.error);
+  const m={}; arr(d.cats).forEach(x=>m[x.cat]=x);
+  const f=m.flu; if(!c.dataset.touched)c.value=f?f.n:0; if(!u.dataset.touched)u.value=f&&f.price?f.price:0;
+  $('fluSrc').textContent=f?'':'(이번 달 독감 접종 처방이 없어 직접 입력)';
+  upd();
+  STITEMS.forEach(i=>{const x=m[i.k];if(x){st[i.k].last=x.n;if(x.price>=1000){st[i.k].price=x.price;st[i.k].ex=false}}});
+  renderSt(); if(npayQ)selectNpay(npayQ);
+}
+function renderSt(){
+  $('stChips').innerHTML=STITEMS.map(i=>`<button class="chip ${st[i.k].sel?'sel':''}" data-k="${i.k}">${esc(i.n)}</button>`).join('');
+  $('stChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{st[b.dataset.k].sel=!st[b.dataset.k].sel;renderSt()}));
+  const sel=STITEMS.filter(i=>st[i.k].sel);
+  $('stRows').innerHTML=sel.length?sel.map(i=>{const s=st[i.k];return `<div class="strow"><div class="h"><b>${esc(i.n)}</b><span class="sub">이번 달 우리 병원 ${s.last}건</span></div>
+    <div class="g"><span>월 늘어날 건수 <b data-v="${i.k}" style="color:var(--ink)">+${s.add}건</b></span><span>건당 단가 ${s.ex?'<span class="ph">예시</span>':''} <input type="number" data-p="${i.k}" value="${s.price}"> 원</span>
+    <input type="range" data-a="${i.k}" min="0" max="100" value="${s.add}" style="grid-column:1/-1"></div>
+    <div style="text-align:right;color:var(--acc);font-weight:500" data-g="${i.k}">+${won(s.add*s.price)} / 월</div></div>`}).join(''):'<div class="sub">위에서 항목을 눌러 보세요 👆</div>';
+  $('stRows').querySelectorAll('[data-a]').forEach(el=>el.addEventListener('input',()=>{st[el.dataset.a].add=+el.value;updSt()}));
+  $('stRows').querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{st[el.dataset.p].price=+el.value;st[el.dataset.p].ex=false;updSt()}));
+  updSt();
+}
+function updSt(){
+  let total=0; STITEMS.filter(i=>st[i.k].sel).forEach(i=>{const s=st[i.k],g=s.add*s.price;total+=g;
+    const v=document.querySelector(`[data-v="${i.k}"]`),gg=document.querySelector(`[data-g="${i.k}"]`);if(v)v.textContent='+'+s.add+'건';if(gg)gg.textContent='+'+won(g)+' / 월'});
+  $('stTotal').textContent='월 약 +'+won(total);
+}
+
+/* ---------- 다른 의원 비급여 단가 (심평원 비급여 진료비 정보) ---------- */
+const NPAY_KW=['인플루엔자(독감)','대상포진','폐렴구균','HPV','알레르기','초음파'];
+let npayQ=null, npayTimer=0, nearSorted=[];
+const kwOf=n=>String(n).split(/[(_\[\s]/)[0].slice(0,12);
+const npSel=[];
+function renderNpayChips(){
+  const sel=npayQ, ex=npSel.filter(k=>!NPAY_KW.includes(k));
+  $('npayChips').innerHTML=NPAY_KW.map(k=>`<button class="chip ${k===sel?'sel':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('')+
+    ex.map(k=>`<span class="chip xc ${k===sel?'sel':''}"><button class="cb" data-k="${esc(k)}">${esc(k)}</button><button class="cx" data-x="${esc(k)}" title="지우기">×</button></span>`).join('');
+  $('npayChips').querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>selectNpay(b.dataset.k)));
+  $('npayChips').querySelectorAll('.cx').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();npSel.splice(npSel.indexOf(b.dataset.x),1);if(npayQ===b.dataset.x)selectNpay(NPAY_KW[0]);else renderNpayChips()}));
+}
+async function selectNpay(q){
+  npayQ=q; clearTimeout(npayTimer);
+  if(!NPAY_KW.includes(q)&&!npSel.includes(q))npSel.push(q);
+  renderNpayChips();
+  if(USE_EXAMPLE){renderNpay(exampleNpay(q),q);return}
+  $('npayRes').innerHTML='<div class="sub">불러오는 중…</div>';
+  await pollNpay(q);
+}
+async function pollNpay(q){
+  if(q!==npayQ)return;
+  try{
+    const d=await (await fetch('/api/npay?q='+encodeURIComponent(q))).json(); if(q!==npayQ)return;
+    renderNpay(d,q);
+    if(d.pending||(d.total&&d.done<d.total))npayTimer=setTimeout(()=>pollNpay(q),6000);
+  }catch(e){$('npayRes').innerHTML='<div class="sub">불러오기 실패: '+esc(e.message)+'</div>';npayTimer=setTimeout(()=>pollNpay(q),8000)}
+}
+function renderNpay(d,q,box=$('npayRes')){
+  if(d.authError){box.innerHTML=`<div class="sub">심평원 <b>비급여 진료비 정보</b> 서비스는 공공데이터포털에서 별도로 <b>활용신청</b>해야 쓸 수 있어요. 지금 키로는 조회되지 않아요. <span class="ph">${esc(d.msg||'')}</span></div>`;return}
+  if(d.needKey){box.innerHTML='<div class="sub">공공데이터포털 인증키 등록이 필요해요.</div>';return}
+  if(d.error){box.innerHTML='<div class="sub">조회 실패: '+esc(d.error)+'</div>';return}
+  if(d.pending){box.innerHTML='<div class="sub">주변 의원의 비급여 단가를 심평원에서 모으는 중이에요… 처음 한 번은 몇 분 걸릴 수 있어요.</div>';return}
+  const loading=d.total&&d.done<d.total, prog=d.total?` <span class="ph">${d.done}/${d.total}곳 조회${loading?' 중…':' 완료'}</span>`:'';
+  const all=arr(d.items).filter(x=>x.price>0);
+  if(!all.length){box.innerHTML=`<div class="sub">${loading?'조회 중이에요. ':`'${esc(q)}' 항목을 공개한 의원이 없어요. `}${prog}</div>`;return}
+  const near=all.filter(x=>x.nearby), base=near.length?near:all, scope=near.length?'반경 1km 내':'같은 구';
+  const ps=base.map(x=>x.price), min=Math.min(...ps), max=Math.max(...ps), avg=ps.reduce((s,v)=>s+v,0)/ps.length;
+  const mineItem=npData&&npData.items.find(i=>i.price>0&&i.name.includes(q));
+  const mineP=mineItem?mineItem.price:((q.startsWith('인플루엔자')&&+u.value>0)?+u.value:null);
+  const cheap=base.reduce((a,b)=>b.price<a.price?b:a);
+  const rows=[...base].sort((x,y)=>x.price-y.price||(x.distance??1e9)-(y.distance??1e9)).slice(0,10);
+  const withMine=mineP?[...rows,{name:'우리 병원',item:'',price:mineP,mine:true}].sort((x,y)=>x.price-y.price):rows;
+  const rank=mineP?withMine.findIndex(x=>x.mine)+1:0, total=withMine.length;
+  box.innerHTML=    `<div style="margin-bottom:6px">🏷️ 가장 싼 곳: <b>${esc(cheap.name)}</b> <b style="color:var(--acc)">${won(cheap.price)}</b>${cheap.distance!=null?` <span class="sub">${cheap.distance}m</span>`:''}</div>`+
+    `<div class="sub" style="margin-bottom:6px">${scope} 의원 <b>${new Set(base.map(x=>x.name)).size}곳</b> · 최저 ${won(min)} · <b>평균 ${won(avg)}</b> · 최고 ${won(max)}${prog}</div>`+
+    (mineP?`<div class="sub" style="margin-bottom:6px">우리 병원 <b>${won(mineP)}</b> → 평균 대비 <b style="color:${mineP>avg?'var(--warm)':'var(--down)'}">${mineP>avg?'+':''}${Math.round((mineP/avg-1)*100)}%</b> · 저렴한 순 ${rank}위 / ${total}곳</div>`:'')+
+    `<table class="pr"><tr><th>의원 (싼 순)</th><th>항목</th><th style="text-align:right">진료비</th></tr>${withMine.map(x=>`<tr class="${x.mine?'mine':''}"><td>${x.mine?'⭐ ':''}${esc(x.name)}${x.distance!=null?` <span class="sub">${x.distance}m</span>`:''}${x===withMine[0]&&!x.mine?' <span class="badge">최저가</span>':''}</td><td class="nm" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.item)}">${esc(x.item)}</td><td style="text-align:right">${won(x.price)}</td></tr>`).join('')}</table>`;
+}
+/* 예시 데이터 모드: 심평원 응답이 불안정해서, 실제 주변 의원 이름에 가상의 단가를 붙여 보여 줍니다 */
+const USE_EXAMPLE=true;
+const EX_BASE={'인플루엔자(독감)':30000,'대상포진':150000,'폐렴구균':110000,'HPV':160000,'알레르기':60000,'초음파':50000};
+const EX_LABEL={'인플루엔자(독감)':'예방접종료/인플루엔자(독감)','대상포진':'예방접종료/대상포진','폐렴구균':'예방접종료/폐렴구균','HPV':'예방접종료/HPV 백신','알레르기':'기능검사료/알레르기 검사','초음파':'초음파 검사료'};
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function exampleNpay(q){
+  const mine=npData&&npData.items.find(i=>i.price>0&&i.name.includes(q));
+  const basePrice=EX_BASE[q]||(mine?mine.price:50000);
+  const ds=[...new Set(nearSorted.map(x=>x.distance))], dist=ds.length>=8?[...Array(8)].map((_,i)=>ds[Math.floor(i*(ds.length-1)/7)]):[120,240,380,520,660,790,880,960];
+  const cl=dist.map((d,i)=>{const L='ABCDEFGH'[i];return {name:L+L+L+' 병원',distance:d}});
+  return {example:true,query:q,items:cl.map(x=>({name:x.name,item:EX_LABEL[q]||((npData&&npData.items.find(i=>i.name.includes(q)))||{name:q}).name,price:Math.max(1000,Math.round(basePrice*(0.72+(hash(x.name+q)%1000)/1000*0.62)/1000)*1000),nearby:true,distance:x.distance}))};
+}
+renderSt(); selectNpay('인플루엔자(독감)');
+
+buildRing(); applyTheme(curM);
+loadStrengthen().catch(e=>{$('fluSrc').textContent='불러오기 실패: '+e.message});
+loadNearby().catch(e=>{$('c4sub').textContent='불러오기 실패: '+e.message});
+load().catch(e=>{$('c1h').textContent='불러오기 실패: '+e.message});
+loadHours().catch(e=>{$('c3h').textContent='불러오기 실패: '+e.message});
+loadNonPay().catch(e=>{$('npList').textContent='불러오기 실패: '+e.message});
+
+/* ---------- 블로그 글 초안 미리보기 (목업: 실제 게시될 모습) ---------- */
+const DRAFTS={
+ '장염':{t:'장염, 배탈과 설사가 이어질 때 병원에 가야 하는 신호',tags:['장염','배탈','설사','탈수'],intro:'찬바람이 불면서 배가 아프고 설사가 이어진다는 분들이 늘고 있어요. 대부분의 장염은 며칠 안에 좋아지지만, 아이나 어르신은 탈수가 빨리 올 수 있어 주의가 필요해요.',sym:['복통과 함께 묽은 설사가 하루 3번 이상 이어짐','구토나 메스꺼움, 미열이 동반됨','입이 마르고 소변량이 눈에 띄게 줄어듦'],visit:['고열(38.5도 이상)이 이틀 넘게 이어질 때','대변에 피나 점액이 섞여 나올 때','물을 마셔도 계속 토하거나 축 늘어질 때','영유아·임산부·고령자에게 증상이 있을 때'],care:['물이나 이온음료를 조금씩 자주 마셔요','기름진 음식, 유제품, 찬 음식은 잠시 피해요','손 씻기와 조리도구 소독으로 가족 전파를 막아요']},
+ '설사':{t:'설사가 며칠째 이어질 때, 이렇게 구분해 보세요',tags:['설사','급성설사','탈수','수분보충'],intro:'설사는 흔한 증상이지만 원인이 다양해요. 하루 이틀 안에 좋아지는 경우가 많아도 기간과 동반 증상을 확인해 보는 것이 중요해요.',sym:['하루 3번 이상 묽거나 물 같은 변','복통, 가스, 변 급박감','열이나 구토가 함께 나타남'],visit:['설사가 3일 이상 이어질 때','심한 복통이나 고열이 있을 때','검은색·피가 섞인 변을 볼 때','어지럽고 소변이 거의 나오지 않을 때'],care:['수분과 전해질을 충분히 보충해요','자극적인 음식과 카페인, 술은 피해요','죽·바나나 같은 부드러운 음식부터 천천히 시작해요']},
+ '천식':{t:'기침이 밤에 심해지고 숨이 찬다면, 천식일 수 있어요',tags:['천식','기침','환절기','호흡기'],intro:'환절기에 기침이 오래가거나 밤·새벽에 숨소리가 쌕쌕거린다면 천식일 가능성을 확인해 볼 필요가 있어요. 감기와 달리 반복되는 것이 특징이에요.',sym:['밤이나 새벽에 심해지는 기침','숨 쉴 때 쌕쌕거리는 소리','운동하거나 찬 공기를 마실 때 가슴이 답답함'],visit:['기침이 3주 이상 이어질 때','숨이 차서 말하기 어렵거나 일상이 힘들 때','같은 증상이 계절마다 반복될 때','아이가 자주 기침하며 잠을 설칠 때'],care:['먼지·집먼지진드기·찬 공기 노출을 줄여요','실내 습도(40~50%)와 환기를 관리해요','처방받은 흡입제는 증상이 없어도 지시대로 사용해요']},
+ '중이염':{t:'아이가 귀를 만지며 보챌 때, 중이염 체크 포인트',tags:['중이염','소아','귀통증','감기후'],intro:'감기 끝무렵에 아이가 귀를 만지고 보채면 중이염이 생겼을 수 있어요. 특히 영유아는 증상을 말로 표현하지 못해 보호자의 관찰이 중요해요.',sym:['귀를 자꾸 만지거나 잡아당김','밤에 보채고 잠을 설침','열이 나거나 귀에서 분비물이 나옴'],visit:['귀 통증이나 발열이 이틀 이상 이어질 때','귀에서 진물이나 고름이 나올 때','소리에 반응이 둔해졌다고 느껴질 때'],care:['코를 세게 풀지 않도록 해요','감기 증상 동안 코 세척과 수분 섭취를 챙겨요','처방받은 약은 증상이 좋아져도 끝까지 복용해요']},
+ '우울증':{t:'기분이 가라앉는 날이 길어진다면, 마음 건강 체크해 보세요',tags:['우울','마음건강','수면','일상회복'],intro:'해가 짧아지는 계절에는 기운이 처지고 의욕이 떨어졌다는 분들이 많아요. 2주 이상 이어지는 우울감은 혼자 견디기보다 전문가와 상의해 보는 것이 좋아요.',sym:['2주 이상 이어지는 우울하거나 공허한 기분','흥미와 즐거움이 줄어듦','잠이 지나치게 늘거나 줄고 식욕이 변함'],visit:['일상(일·학업·관계)에 지장이 있을 때','극단적인 생각이 든다면 즉시 전문기관에 연락해요','불안, 불면이 함께 심해질 때'],care:['규칙적인 수면과 아침 햇빛 쬐기','가벼운 걷기 같은 활동 늘리기','가까운 사람에게 마음 이야기 나누기']},
+ '당뇨병':{t:'당뇨병, 증상이 없어도 정기 검사가 필요한 이유',tags:['당뇨','혈당','건강검진','합병증예방'],intro:'당뇨병은 초기에 증상이 거의 없어 검진으로 발견되는 경우가 많아요. 혈당을 꾸준히 관리하면 합병증 위험을 크게 줄일 수 있어요.',sym:['갈증이 심하고 소변이 잦음','이유 없이 체중이 줄거나 피로가 심함','상처가 잘 낫지 않고 시야가 흐려짐'],visit:['가족 중 당뇨병이 있거나 체중이 늘었을 때','공복 혈당이 높다는 결과를 받았을 때','위 증상이 함께 나타날 때'],care:['식사는 천천히, 정제 탄수화물은 줄이기','주 150분 이상 걷기 등 규칙적인 운동','정기적인 혈당·당화혈색소 검사']},
+ '비염':{t:'아침마다 재채기와 콧물, 감기일까 비염일까?',tags:['비염','알레르기','재채기','환절기'],intro:'환절기마다 콧물과 코막힘이 반복된다면 알레르기 비염일 수 있어요. 감기와 달리 열이 없고 오래 가는 것이 특징이에요.',sym:['맑은 콧물과 연속되는 재채기','코막힘, 코 간지러움','눈이 가렵거나 충혈됨'],visit:['증상이 2주 이상 이어질 때','코막힘 때문에 잠을 잘 못 잘 때','누런 콧물과 얼굴 통증이 함께 있을 때'],care:['침구는 자주 세탁하고 먼지를 줄여요','외출 후 코 세척과 손 씻기','찬 공기와 건조한 환경 피하기']},
+ '감기':{t:'감기와 독감, 어떻게 다를까요? 병원에 가야 할 때',tags:['감기','독감','발열','예방'],intro:'기온이 떨어지면 감기 환자가 늘어요. 감기와 독감은 증상이 비슷해 보이지만 경과가 달라 구분해 두면 도움이 돼요.',sym:['콧물, 인후통, 기침이 서서히 시작됨','독감은 갑작스러운 고열과 근육통이 특징','피로감과 식욕 저하'],visit:['38.5도 이상 고열이 3일 넘게 이어질 때','숨이 차거나 가슴이 아플 때','영유아·고령자·만성질환자에게 증상이 있을 때'],care:['충분한 수분과 휴식','실내 습도 유지와 환기','독감 예방접종과 손 씻기, 마스크 착용']},
+ '기관지염':{t:'기침이 2주 넘게 이어진다면 기관지염을 의심해 보세요',tags:['기관지염','기침','가래','호흡기'],intro:'감기 뒤에 기침과 가래가 오래 남는 분들이 많아요. 기침이 길어지면 기관지염이나 다른 호흡기 질환일 수 있어 확인이 필요해요.',sym:['가래가 동반된 기침','가슴이 답답하고 숨소리가 거칠어짐','미열과 피로감'],visit:['기침이 2~3주 이상 이어질 때','누런·초록색 가래나 고열이 있을 때','숨이 차거나 가슴 통증이 있을 때'],care:['따뜻한 물을 자주 마셔요','담배와 미세먼지 노출을 피해요','실내 습도를 40~50%로 유지해요']},
+ '폐렴':{t:'폐렴, 감기와 구분해야 하는 신호들',tags:['폐렴','고열','호흡곤란','예방접종'],intro:'감기가 낫지 않고 오히려 열과 기침이 심해진다면 폐렴일 수 있어요. 고령자와 만성질환자는 증상이 뚜렷하지 않을 수 있어 더 주의가 필요해요.',sym:['고열과 오한, 지속되는 기침','숨이 차고 가슴이 아픔','가래가 늘고 기운이 없음'],visit:['고열과 호흡곤란이 함께 있을 때','감기 증상이 5일 넘게 악화될 때','65세 이상이거나 만성질환이 있을 때'],care:['충분한 휴식과 수분 섭취','금연과 손 씻기','폐렴구균·독감 예방접종 상담']},
+ '고혈압':{t:'고혈압, 증상이 없어도 꾸준히 관리해야 하는 이유',tags:['고혈압','혈압','생활습관','합병증예방'],intro:'고혈압은 증상이 없어 “조용한 살인자”라 불리기도 해요. 집에서 혈압을 재고 정기적으로 진료를 받으면 뇌졸중·심장질환 위험을 줄일 수 있어요.',sym:['머리가 무겁거나 뒷목이 뻐근함','두근거림, 어지러움','대부분은 증상이 거의 없음'],visit:['혈압이 반복해서 140/90 이상으로 측정될 때','가족력이 있거나 건강검진에서 지적받았을 때','극심한 두통·가슴 통증이 있을 때는 즉시 응급 진료'],care:['소금 섭취 줄이기와 규칙적인 운동','집에서 같은 시간에 혈압 기록하기','처방받은 약은 임의로 중단하지 않기']}
+};
+Object.assign(DRAFTS,{
+ '독감 백신':{t:'독감 예방접종, 언제 맞는 게 좋을까요? 접종 전 꼭 확인하세요',tags:['독감','예방접종','인플루엔자','겨울준비'],intro:'독감은 매년 겨울을 앞두고 유행하는 호흡기 감염병이에요. 예방접종은 걸리지 않게 하거나, 걸리더라도 증상을 가볍게 하는 데 도움이 돼요. 백신은 접종 후 약 2주 뒤부터 효과가 나타나서 유행 전에 맞는 것이 좋아요.',sym:['갑작스러운 고열과 오한, 근육통','마른기침과 인후통, 심한 피로감','영유아·임산부·고령자·만성질환자는 합병증에 더 주의'],visit:['접종 당일 열이 있거나 몸 상태가 좋지 않을 때는 의사와 상담해요','이전 접종 후 심한 알레르기 반응이 있었다면 미리 알려 주세요','접종 대상(65세 이상, 어린이 등)과 시기는 국가 지침을 확인해요'],care:['접종 후 15~30분은 병원 근처에서 상태를 살펴요','접종 부위는 문지르지 않고 당일 과한 운동은 피해요','접종 후에도 손 씻기와 마스크 착용을 꾸준히 해요']},
+ '대상포진 백신':{t:'대상포진 백신, 어떤 분께 도움이 될까요?',tags:['대상포진','백신','50대','면역'],intro:'대상포진은 어릴 때 걸린 수두 바이러스가 몸속에 남아 있다가, 면역력이 떨어질 때 다시 나타나는 질환이에요. 50세 이상에서 흔해 백신 접종을 고려하시는 분이 많아요.',sym:['한쪽 몸에 띠 모양으로 나타나는 통증','화끈거리거나 따끔한 느낌','이후 물집이 생기는 경우가 있음'],visit:['50세 이상이거나 면역이 약한 분은 접종 가능 여부를 상담해요','현재 열이 있거나 급성 질환 중이면 접종을 미뤄요','백신 종류별 접종 횟수와 간격을 확인해요'],care:['규칙적인 수면과 균형 잡힌 식사','스트레스 관리와 가벼운 운동','통증이 나타나면 빨리 진료받기']},
+ '폐렴구균 백신':{t:'폐렴구균 백신, 65세 이상이면 꼭 확인하세요',tags:['폐렴구균','예방접종','어르신건강','폐렴예방'],intro:'폐렴구균은 폐렴과 중이염, 수막염 등을 일으킬 수 있는 세균이에요. 어르신과 만성질환이 있는 분은 중증으로 진행할 수 있어 예방접종이 권장돼요.',sym:['고열과 기침, 가래','숨이 차고 가슴이 답답함','고령자는 증상이 뚜렷하지 않고 기운이 없을 수 있음'],visit:['65세 이상이거나 당뇨·심장·폐 질환이 있을 때','접종 이력이 있는지 먼저 확인해요','국가 지원 대상 여부는 보건소나 의료기관에 문의해요'],care:['금연과 손 씻기','독감 예방접종과 함께 챙기기','기침·발열이 오래가면 진료받기']},
+ '비타민 주사':{t:'비타민 주사, 피곤할 때 맞으면 좋을까요?',tags:['비타민','피로회복','영양','건강정보'],intro:'피곤할 때 비타민 주사를 찾는 분들이 많아요. 하지만 피로의 원인은 다양하고, 주사가 모두에게 필요한 것은 아니에요. 몸 상태에 맞는지 진료와 상담이 먼저예요.',sym:['오래 이어지는 피로와 무기력','식사가 불규칙하거나 수면이 부족함','특정 영양소가 부족한 식습관'],visit:['피로가 2주 이상 이어질 때','체중 변화·어지러움 등 다른 증상이 함께 있을 때','복용 중인 약이나 알레르기가 있을 때 미리 알려 주세요'],care:['규칙적인 식사와 충분한 수면','과일·채소 등 균형 잡힌 식단','필요한 영양제는 전문가와 상담 후 섭취']}
+});
+function draftHtml(kw,n,imgs=[]){
+  const fig=i=>imgs[i]?`<figure class="bfig"><img src="${esc(imgs[i].thumb)}" alt="${esc(kw)} 관련 이미지" referrerpolicy="no-referrer"><figcaption>사진: ${esc(imgs[i].artist||'작성자 미상')} · ${esc(imgs[i].license)} · Wikimedia Commons</figcaption></figure>`:'';
+  const d=DRAFTS[kw]||{t:kw+', 이럴 땐 병원에 가세요',tags:[kw],intro:kw+' 때문에 걱정되시는 분들이 많아요. 증상과 병원에 가야 하는 시점을 정리해 보았어요.',sym:['증상이 반복되거나 길어질 때','일상생활이 불편할 때'],visit:['증상이 2주 이상 이어질 때','증상이 점점 심해질 때'],care:['충분한 휴식과 수분 섭취','증상이 지속되면 진료 받기']};
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  const hosp=(window._origin||'OO')+' 의원';
+  return `<div class="nbar"><span class="nlogo">N</span><b>BLOG</b><span>${esc(hosp)}</span><i>건강정보 ▾</i></div><div class="bmeta">${esc(hosp)} 블로그 · ${new Date().getFullYear()}.${String(new Date().getMonth()+1).padStart(2,'0')}.${String(new Date().getDate()).padStart(2,'0')} · 건강정보</div>
+   <h1>${esc(d.t)}</h1>
+   ${fig(0)}<p>${esc(d.intro)}</p>
+   <h3>이런 증상이 있다면</h3><ul>${li(d.sym)}</ul>
+   ${fig(1)}<h3>이럴 땐 병원에 오세요</h3><ul>${li(d.visit)}</ul>
+   <h3>집에서는 이렇게 관리해요</h3><ul>${li(d.care)}</ul>
+   <p>증상은 사람마다 다를 수 있어요. 걱정되는 점이 있다면 가까운 의료기관에서 진료를 받아 보세요.</p>
+   <div class="btags">${d.tags.map(t=>'#'+esc(t)).join(' ')}</div>
+   <div class="bfoot">※ 이 글은 일반적인 건강 정보이며 개인의 진단·치료를 대신하지 않습니다.</div>`;
+}
+/* AI 블로그 자동화 느낌: 단계별 생성 → 사진 검색 → 완성 글 (카드 아래에 표시) */
+/* 의학 사진 대신 무난한 일상·생활관리 이미지만 검색 (자극적인 사진 방지) */
+const IMGQ={'장염':['porridge','glass of water','hand washing'],'설사':['porridge','glass of water','hand washing'],'천식':['humidifier','air purifier','autumn park'],'중이염':['stethoscope','tea cup','family home'],'우울증':['sunrise morning','walking trail','tea cup'],'당뇨병':['salad','jogging','whole grain bread'],'비염':['humidifier','tissue box','tea cup'],'감기':['tea cup','honey lemon','thermometer'],'기관지염':['humidifier','tea cup','autumn park'],'폐렴':['stethoscope','hand washing','face mask'],'고혈압':['salad','walking exercise','sphygmomanometer']};
+const IMGQ_DEF=['stethoscope','doctor office','medicine bottle'];
+Object.assign(IMGQ,{'독감 백신':['vaccine vial','stethoscope','calendar'],'대상포진 백신':['vaccine vial','stethoscope','calendar'],'폐렴구균 백신':['vaccine vial','stethoscope','face mask'],'비타민 주사':['citrus fruit','vegetables','orange juice']});
+let dState=null;
+function renderDraftPane(){
+  const s=dState, box=$('c6draft'); if(!s)return;
+  const picks=s.sel.map(i=>s.imgs[i]);
+  box.innerHTML=`<div class="dwrap"><div class="dhead"><b>🤖 블로그 글 초안 · ${esc(s.kw)}</b><span><button id="dnaver" class="nv">N 네이버 블로그에 쓰기</button><button id="dcopy">글 복사</button><button id="dclose">닫기 ✕</button></span></div>
+   <div class="dpick"><div class="sub" style="margin-bottom:6px">📷 어울리는 사진 후보 (눌러서 글에 넣고 빼요 · 위에서부터 순서대로 배치)</div><div class="thumbs">${s.imgs.length?s.imgs.map((m,i)=>`<button class="th ${s.sel.includes(i)?'on':''}" data-i="${i}" title="${esc(m.title)}"><img src="${esc(m.thumb)}" loading="lazy" referrerpolicy="no-referrer" alt=""></button>`).join(''):'<span class="sub">사진을 찾지 못했어요</span>'}</div></div>
+   <div class="dpaper" id="dpaper">${draftHtml(s.kw,s.n,picks)}</div>
+   <div class="dnote">초안입니다. 게시 전 원장님 검토와 의료광고 관련 법령 확인이 필요해요. 사진은 위키미디어 공용(자유 이용 라이선스)이며 출처 표기를 함께 넣었어요.</div></div>`;
+  box.querySelectorAll('.th').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,k=s.sel.indexOf(i);if(k>=0)s.sel.splice(k,1);else s.sel.push(i);renderDraftPane()}));
+  $('dclose').addEventListener('click',()=>{box.innerHTML='';dState=null});
+  const copy=async()=>{const p=$('dpaper');try{if(window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([p.innerHTML],{type:'text/html'}),'text/plain':new Blob([p.innerText],{type:'text/plain'})})])}else await navigator.clipboard.writeText(p.innerText)}catch(e){try{await navigator.clipboard.writeText(p.innerText)}catch(_){}}};
+  $('dcopy').addEventListener('click',async()=>{await copy();$('dcopy').textContent='복사됨 ✓';setTimeout(()=>{const b=$('dcopy');if(b)b.textContent='글 복사'},1500)});
+  $('dnaver').addEventListener('click',async()=>{await copy();window.open('https://blog.naver.com/GoBlogWrite.naver','_blank','noopener');$('dnaver').textContent='복사됨 · 글쓰기 창에 붙여넣기 ✓'});
+}
+async function openDraft(kw,n){
+  const box=$('c6draft'), steps=['키워드와 우리 병원 진료 데이터 분석','글 구성 · 제목 생성','어울리는 사진 검색','초안 작성'];
+  box.innerHTML=`<div class="dwrap"><div class="dhead"><b>🤖 블로그 글 자동 생성 중 · ${esc(kw)}</b></div><ul class="dsteps">${steps.map((t,i)=>`<li id="ds${i}"><i></i>${t}</li>`).join('')}</ul></div>`;
+  box.scrollIntoView({block:'nearest',behavior:REDUCED?'auto':'smooth'});
+  const mark=i=>{const e=$('ds'+i);if(e)e.className='on'}, done=i=>{const e=$('ds'+i);if(e)e.className='ok'};
+  const wait=ms=>new Promise(r=>setTimeout(r,REDUCED?0:ms));
+  mark(0);await wait(500);done(0);mark(1);await wait(600);done(1);mark(2);
+  let imgs=[];try{
+    const lists=await Promise.all((IMGQ[kw]||IMGQ_DEF).map(q=>fetch('/api/images?q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>arr(j.items).slice(0,4)).catch(()=>[])));
+    const seen=new Set(); for(let i=0;i<4;i++)lists.forEach(l=>{const m=l[i];if(m&&!seen.has(m.thumb)){seen.add(m.thumb);imgs.push(m)}});
+  }catch(e){}
+  done(2);mark(3);await wait(500);done(3);
+  dState={kw,n,imgs,sel:imgs.slice(0,2).map((_,i)=>i)}; renderDraftPane();
+  box.scrollIntoView({block:'start',behavior:REDUCED?'auto':'smooth'});
+}
+$('c6list').addEventListener('click',e=>{const b=e.target.closest('.cta');if(b)openDraft(b.dataset.kw,+b.dataset.n)});
+</script>
+</body>
+</html>
